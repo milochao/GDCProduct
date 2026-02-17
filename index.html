@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GDC: Good Drivers Saving Masterclass</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0F2B4C;
+  --blue: #1B6B9C;
+  --sky: #4FADCF;
+  --ice: #E8F4F8;
+  --mint: #10B981;
+  --coral: #EF4444;
+  --gold: #F59E0B;
+  --white: #FFFFFF;
+  --off-white: #F8FAFC;
+  --light-gray: #E2E8F0;
+  --mid-gray: #94A3B8;
+  --dark: #1E293B;
+  --text: #334155;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', -apple-system, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--dark);
+  font-family: var(--font-body);
+}
+
+/* ===== SLIDE ENGINE ===== */
+.deck { width: 100%; height: 100%; position: relative; }
+
+.slide {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  opacity: 0; transition: opacity 0.5s ease;
+  pointer-events: none;
+  padding: 60px 80px; overflow: hidden;
+}
+.slide.active { opacity: 1; pointer-events: auto; }
+
+/* ===== ANIMATED BACKGROUNDS ===== */
+.bg-white { background: var(--white); color: var(--dark); }
+.bg-off-white { background: var(--off-white); color: var(--dark); }
+.bg-ice { background: var(--ice); color: var(--dark); }
+
+.bg-navy {
+  background: linear-gradient(135deg, var(--navy) 0%, #163A5F 50%, #0D2240 100%);
+  background-size: 200% 200%;
+  color: var(--white);
+}
+.bg-navy.active { animation: gradientShift 8s ease infinite; }
+
+.bg-blue {
+  background: linear-gradient(135deg, var(--blue) 0%, var(--sky) 50%, #2A8BB5 100%);
+  background-size: 200% 200%;
+  color: var(--white);
+}
+.bg-blue.active { animation: gradientShift 8s ease infinite; }
+
+.bg-dark {
+  background: linear-gradient(135deg, var(--dark) 0%, #0F172A 50%, #1A2744 100%);
+  background-size: 200% 200%;
+  color: var(--white);
+}
+.bg-dark.active { animation: gradientShift 8s ease infinite; }
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ===== TYPOGRAPHY ===== */
+.slide-tag {
+  position: absolute; top: 40px; left: 80px;
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 2px;
+  padding: 6px 16px; border-radius: 4px;
+  background: var(--blue); color: var(--white);
+}
+.bg-navy .slide-tag, .bg-blue .slide-tag, .bg-dark .slide-tag {
+  background: rgba(255,255,255,0.15); color: var(--white);
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-size: 56px; font-weight: 700;
+  line-height: 1.15; letter-spacing: -0.5px; max-width: 900px;
+}
+h2 {
+  font-family: var(--font-display);
+  font-size: 42px; font-weight: 600;
+  line-height: 1.2; max-width: 800px;
+}
+h3 {
+  font-family: var(--font-body);
+  font-size: 28px; font-weight: 600; line-height: 1.3;
+}
+.subtitle {
+  font-size: 20px; font-weight: 400; color: var(--mid-gray);
+  margin-top: 16px; max-width: 600px;
+}
+.bg-navy .subtitle, .bg-blue .subtitle, .bg-dark .subtitle { color: rgba(255,255,255,0.7); }
+
+p, .body-text { font-size: 18px; line-height: 1.7; color: var(--text); max-width: 700px; }
+.bg-navy p, .bg-navy .body-text, .bg-blue p, .bg-blue .body-text,
+.bg-dark p, .bg-dark .body-text { color: rgba(255,255,255,0.85); }
+
+/* ===== REVEAL SYSTEM ===== */
+.reveal {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slide.active .reveal { opacity: 1; transform: translateY(0); }
+.slide.active .reveal.d1 { transition-delay: 0.15s; }
+.slide.active .reveal.d2 { transition-delay: 0.3s; }
+.slide.active .reveal.d3 { transition-delay: 0.45s; }
+.slide.active .reveal.d4 { transition-delay: 0.6s; }
+.slide.active .reveal.d5 { transition-delay: 0.75s; }
+.slide.active .reveal.d6 { transition-delay: 0.9s; }
+
+/* ===== LINE-BY-LINE HOOK ===== */
+.hook-line {
+  opacity: 0; transform: translateY(30px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  display: block;
+}
+.slide.active .hook-line.line1 { opacity: 1; transform: translateY(0); transition-delay: 0.3s; }
+.slide.active .hook-line.line2 { opacity: 1; transform: translateY(0); transition-delay: 1.0s; }
+.slide.active .hook-line.line3 {
+  opacity: 1; transform: translateY(0); transition-delay: 1.8s;
+  color: var(--coral); font-weight: 700;
+}
+
+/* ===== COUNTER ANIMATION ===== */
+.counter { font-variant-numeric: tabular-nums; }
+
+/* ===== SVG LINE DRAW ===== */
+.draw-line {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  transition: none;
+}
+.slide.active .draw-line {
+  animation: drawLine 2s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+}
+@keyframes drawLine {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ===== SVG CIRCLE DRAW ===== */
+.draw-circle {
+  transition: none;
+}
+.slide.active .draw-circle {
+  animation: drawCircle 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+}
+@keyframes drawCircle {
+  from { stroke-dashoffset: var(--circle-length); }
+  to { stroke-dashoffset: var(--circle-target); }
+}
+
+/* ===== BAR GROWTH ===== */
+.grow-bar {
+  transform-origin: bottom center;
+  transform: scaleY(0);
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slide.active .grow-bar { transform: scaleY(1); }
+.slide.active .grow-bar.gb1 { transition-delay: 0.3s; }
+.slide.active .grow-bar.gb2 { transition-delay: 0.5s; }
+
+/* ===== COST STACK GROWTH ===== */
+.grow-stack {
+  transform-origin: bottom center;
+  transform: scaleY(0);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+}
+.slide.active .grow-stack { transform: scaleY(1); }
+
+/* ===== MATH LINE CALC ===== */
+.math-calc {
+  opacity: 0; transform: translateX(-20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.slide.active .math-calc.mc1 { opacity: 1; transform: translateX(0); transition-delay: 0.2s; }
+.slide.active .math-calc.mc2 { opacity: 1; transform: translateX(0); transition-delay: 0.7s; }
+.slide.active .math-calc.mc3 { opacity: 1; transform: translateX(0); transition-delay: 1.2s; }
+.slide.active .math-calc.mc4 { opacity: 1; transform: translateX(0); transition-delay: 1.7s; }
+
+/* ===== TIMELINE DRAW ===== */
+.timeline-track {
+  position: absolute; left: 8px; top: 8px; bottom: 8px;
+  width: 2px; background: rgba(79,173,207,0.2);
+  overflow: hidden;
+}
+.timeline-track-fill {
+  width: 100%; height: 0%; background: var(--sky);
+  transition: none;
+}
+.slide.active .timeline-track-fill {
+  animation: timelineFill 2s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+}
+@keyframes timelineFill { to { height: 100%; } }
+
+.timeline-node {
+  opacity: 0; transform: translateX(-10px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.slide.active .timeline-node.tn1 { opacity: 1; transform: translateX(0); transition-delay: 0.6s; }
+.slide.active .timeline-node.tn2 { opacity: 1; transform: translateX(0); transition-delay: 1.0s; }
+.slide.active .timeline-node.tn3 { opacity: 1; transform: translateX(0); transition-delay: 1.4s; }
+.slide.active .timeline-node.tn4 { opacity: 1; transform: translateX(0); transition-delay: 1.8s; }
+
+/* ===== TRANSPARENCY BEATS ===== */
+.beat-line {
+  opacity: 0; transform: scale(0.95);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.slide.active .beat-line.b1 { opacity: 1; transform: scale(1); transition-delay: 0.4s; }
+.slide.active .beat-line.b2 { opacity: 1; transform: scale(1); transition-delay: 1.0s; }
+.slide.active .beat-line.b3 { opacity: 1; transform: scale(1); transition-delay: 1.6s; }
+
+/* ===== CARD DEAL ===== */
+.card-deal {
+  opacity: 0; transform: translateY(30px) rotateX(5deg);
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slide.active .card-deal.cd1 { opacity: 1; transform: none; transition-delay: 0.1s; }
+.slide.active .card-deal.cd2 { opacity: 1; transform: none; transition-delay: 0.2s; }
+.slide.active .card-deal.cd3 { opacity: 1; transform: none; transition-delay: 0.3s; }
+.slide.active .card-deal.cd4 { opacity: 1; transform: none; transition-delay: 0.4s; }
+.slide.active .card-deal.cd5 { opacity: 1; transform: none; transition-delay: 0.5s; }
+.slide.active .card-deal.cd6 { opacity: 1; transform: none; transition-delay: 0.6s; }
+.slide.active .card-deal.cd7 { opacity: 1; transform: none; transition-delay: 0.7s; }
+.slide.active .card-deal.cd8 { opacity: 1; transform: none; transition-delay: 0.8s; }
+.slide.active .card-deal.cd9 { opacity: 1; transform: none; transition-delay: 0.9s; }
+
+/* ===== TAGLINE LANDING ===== */
+.tagline-land {
+  opacity: 0; transform: scale(0.9);
+  transition: opacity 1s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slide.active .tagline-land {
+  opacity: 1; transform: scale(1); transition-delay: 1.2s;
+}
+.tagline-glow {
+  text-shadow: 0 0 0px rgba(255,255,255,0);
+  transition: text-shadow 2s ease;
+}
+.slide.active .tagline-glow {
+  text-shadow: 0 0 40px rgba(255,255,255,0.25), 0 0 80px rgba(79,173,207,0.15);
+  transition-delay: 2s;
+}
+
+/* ===== BIG NUMBER SCALE-UP ===== */
+.scale-up {
+  opacity: 0; transform: scale(0.5);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slide.active .scale-up { opacity: 1; transform: scale(1); transition-delay: 0.3s; }
+
+/* ===== DONUT SEGMENTS ===== */
+.donut-seg {
+  stroke-dashoffset: var(--seg-length);
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slide.active .donut-seg { stroke-dashoffset: 0; }
+.slide.active .donut-seg.ds1 { transition-delay: 0.5s; }
+.slide.active .donut-seg.ds2 { transition-delay: 0.9s; }
+.slide.active .donut-seg.ds3 { transition-delay: 1.3s; }
+
+/* ===== CHART DOT PULSE ===== */
+.pulse-dot { opacity: 0; }
+.slide.active .pulse-dot {
+  animation: pulseDot 0.5s ease forwards;
+}
+.slide.active .pulse-dot.pd-start { animation-delay: 0.3s; }
+.slide.active .pulse-dot.pd-end { animation-delay: 2.3s; }
+@keyframes pulseDot {
+  0% { opacity: 0; r: 3; }
+  50% { opacity: 1; r: 9; }
+  100% { opacity: 1; r: 6; }
+}
+
+/* ===== VP LIST STAGGER ===== */
+.vp-stagger {
+  opacity: 0; transform: translateX(-16px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.slide.active .vp-stagger.vs1 { opacity: 1; transform: none; transition-delay: 0.3s; }
+.slide.active .vp-stagger.vs2 { opacity: 1; transform: none; transition-delay: 0.45s; }
+.slide.active .vp-stagger.vs3 { opacity: 1; transform: none; transition-delay: 0.6s; }
+.slide.active .vp-stagger.vs4 { opacity: 1; transform: none; transition-delay: 0.75s; }
+.slide.active .vp-stagger.vs5 { opacity: 1; transform: none; transition-delay: 0.9s; }
+.slide.active .vp-stagger.vs6 { opacity: 1; transform: none; transition-delay: 1.05s; }
+.slide.active .vp-stagger.vs7 { opacity: 1; transform: none; transition-delay: 1.2s; }
+
+/* ===== STAT CALLOUTS ===== */
+.stat-row { display: flex; gap: 60px; margin-top: 40px; }
+.stat { text-align: center; }
+.stat-number {
+  font-family: var(--font-display);
+  font-size: 72px; font-weight: 700; line-height: 1;
+}
+.stat-number.coral { color: var(--coral); }
+.stat-number.gold { color: var(--gold); }
+.stat-number.mint { color: var(--mint); }
+.stat-number.blue { color: var(--blue); }
+.stat-number.sky { color: var(--sky); }
+.bg-navy .stat-number.coral, .bg-dark .stat-number.coral { color: #F87171; }
+.bg-navy .stat-number.mint, .bg-dark .stat-number.mint { color: #34D399; }
+.stat-label {
+  font-size: 14px; color: var(--mid-gray); margin-top: 8px; max-width: 180px;
+}
+.bg-navy .stat-label, .bg-dark .stat-label { color: rgba(255,255,255,0.6); }
+
+/* ===== SPLIT LAYOUT ===== */
+.split-layout { display: flex; width: 100%; max-width: 1000px; gap: 40px; align-items: stretch; }
+.split-left, .split-right { flex: 1; padding: 32px; border-radius: 12px; }
+.split-left { background: var(--light-gray); border-left: 4px solid var(--mid-gray); }
+.split-right { background: linear-gradient(135deg, var(--ice) 0%, #D1ECFA 100%); border-left: 4px solid var(--blue); }
+.zone-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 20px; }
+.zone-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 0;
+  font-size: 16px; color: var(--dark); border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.zone-item:last-child { border-bottom: none; }
+.zone-icon {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; flex-shrink: 0;
+}
+.zone-icon.gray { background: var(--mid-gray); color: var(--white); }
+.zone-icon.blue { background: var(--blue); color: var(--white); }
+
+/* ===== COST STACK ===== */
+.cost-stack {
+  display: flex; flex-direction: column; width: 160px; height: 320px;
+  border-radius: 12px; overflow: hidden;
+}
+.cost-segment {
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; font-weight: 600; color: var(--white); padding: 8px;
+}
+.cost-segment .pct { font-size: 28px; font-weight: 700; }
+.cost-segment .lbl { font-size: 11px; opacity: 0.85; margin-top: 4px; text-align: center; }
+
+/* ===== PROCESS STEPS ===== */
+.steps { display: flex; flex-direction: column; gap: 20px; max-width: 600px; width: 100%; }
+.step { display: flex; align-items: flex-start; gap: 16px; }
+.step-num {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--blue);
+  color: var(--white); display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 16px; flex-shrink: 0;
+}
+.step-title { font-weight: 600; font-size: 17px; color: var(--dark); }
+.step-desc { font-size: 14px; color: var(--mid-gray); margin-top: 4px; }
+
+/* ===== CARDS ===== */
+.card-row { display: flex; gap: 24px; max-width: 1000px; width: 100%; margin-top: 32px; }
+.card {
+  flex: 1; background: var(--white); border-radius: 12px; padding: 28px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04);
+}
+.bg-navy .card, .bg-dark .card { background: rgba(255,255,255,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+.bg-navy .card .card-title, .bg-dark .card .card-title { color: var(--white); }
+.bg-navy .card p, .bg-dark .card p { color: rgba(255,255,255,0.7); }
+.card-icon {
+  width: 40px; height: 40px; border-radius: 10px; background: var(--ice);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; margin-bottom: 16px;
+}
+.card-title { font-size: 18px; font-weight: 600; color: var(--dark); margin-bottom: 8px; }
+.card p { font-size: 14px; line-height: 1.6; color: var(--text); }
+
+/* ===== ELIGIBLE ===== */
+.eligible-grid { display: flex; gap: 32px; max-width: 900px; width: 100%; }
+.eligible-col { flex: 1; padding: 28px; border-radius: 12px; }
+.eligible-col.yes { background: var(--ice); border-left: 4px solid var(--blue); }
+.eligible-col.no { background: var(--off-white); border-left: 4px solid var(--mid-gray); }
+.eligible-col h3 { font-size: 20px; margin-bottom: 16px; }
+.eligible-col li {
+  font-size: 15px; line-height: 1.8; color: var(--dark);
+  list-style: none; padding-left: 24px; position: relative;
+}
+.eligible-col li::before { position: absolute; left: 0; font-weight: 700; }
+.eligible-col.yes li::before { content: "✓"; color: var(--blue); }
+.eligible-col.no li::before { content: "✗"; color: var(--mid-gray); }
+
+/* ===== VP LIST ===== */
+.vp-list { display: flex; flex-direction: column; gap: 20px; max-width: 700px; width: 100%; }
+.vp-item { display: flex; align-items: flex-start; gap: 16px; }
+.vp-icon {
+  width: 44px; height: 44px; border-radius: 12px; background: var(--ice);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.bg-navy .vp-icon, .bg-dark .vp-icon { background: rgba(255,255,255,0.1); }
+.vp-text h4 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+.vp-text p { font-size: 14px; color: var(--mid-gray); max-width: none; }
+
+/* ===== PARTNERS ===== */
+.partner-row { display: flex; gap: 28px; max-width: 1000px; width: 100%; }
+.partner-card { flex: 1; background: var(--white); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.partner-card .partner-name { font-size: 16px; font-weight: 700; color: var(--dark); margin-bottom: 4px; }
+.partner-card .partner-org { font-size: 12px; color: var(--mid-gray); margin-bottom: 12px; }
+.partner-card p { font-size: 13px; line-height: 1.6; }
+
+/* ===== MATH ===== */
+.math-block {
+  background: var(--off-white); border-radius: 12px;
+  padding: 32px 40px; max-width: 500px;
+}
+.bg-navy .math-block, .bg-dark .math-block { background: rgba(255,255,255,0.06); }
+.math-line {
+  display: flex; justify-content: space-between;
+  padding: 10px 0; font-size: 18px; border-bottom: 1px solid var(--light-gray);
+}
+.bg-navy .math-line, .bg-dark .math-line { border-bottom-color: rgba(255,255,255,0.1); }
+.math-line:last-child { border-bottom: none; font-weight: 700; font-size: 22px; padding-top: 16px; }
+.math-line .label { color: var(--text); }
+.math-line .value { font-weight: 600; }
+.math-line .value.neg { color: var(--mint); }
+.bg-navy .math-line .label, .bg-dark .math-line .label { color: rgba(255,255,255,0.7); }
+
+/* ===== TIMELINE ===== */
+.timeline {
+  display: flex; flex-direction: column; gap: 0;
+  max-width: 600px; position: relative; padding-left: 32px;
+}
+
+.timeline-item {
+  position: relative; padding: 0 0 28px 0;
+}
+.timeline-item::before {
+  content: ''; position: absolute; left: -28px; top: 6px;
+  width: 12px; height: 12px; border-radius: 50%; background: var(--blue);
+}
+.timeline-year { font-size: 14px; font-weight: 700; color: var(--blue); margin-bottom: 4px; }
+.bg-navy .timeline-year { color: var(--sky); }
+.timeline-desc { font-size: 15px; color: var(--text); line-height: 1.5; }
+.bg-navy .timeline-desc { color: rgba(255,255,255,0.8); }
+
+/* ===== NOTE BOX ===== */
+.note-box {
+  background: var(--ice); border-radius: 8px; padding: 16px 20px;
+  font-size: 14px; color: var(--text); margin-top: 16px; max-width: 600px;
+}
+.bg-navy .note-box { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); }
+
+/* ===== NAVIGATION ===== */
+.nav-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; height: 48px;
+  background: rgba(15,43,76,0.95); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; z-index: 100;
+}
+.nav-counter { color: rgba(255,255,255,0.6); font-size: 13px; font-weight: 500; min-width: 80px; }
+.nav-title { color: rgba(255,255,255,0.4); font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; }
+.nav-controls { display: flex; gap: 8px; min-width: 80px; justify-content: flex-end; }
+.nav-btn {
+  background: rgba(255,255,255,0.1); border: none; color: var(--white);
+  width: 32px; height: 32px; border-radius: 6px; cursor: pointer;
+  font-size: 16px; display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.2); }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar {
+  position: fixed; top: 0; left: 0; height: 3px;
+  background: var(--sky); transition: width 0.4s ease; z-index: 101;
+}
+
+/* ===== LAYOUTS ===== */
+.content-center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.content-left { display: flex; flex-direction: column; align-items: flex-start; text-align: left; width: 100%; max-width: 1000px; }
+.content-split { display: flex; align-items: center; gap: 60px; width: 100%; max-width: 1000px; }
+.content-split > * { flex: 1; }
+
+.act-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 3px; opacity: 0.5; margin-bottom: 16px; }
+.disclaimer { font-size: 11px; color: var(--mid-gray); max-width: 800px; line-height: 1.6; margin-top: 24px; }
+.bg-navy .disclaimer, .bg-dark .disclaimer { color: rgba(255,255,255,0.4); }
+.big-number { font-family: var(--font-display); font-size: 120px; font-weight: 700; line-height: 1; }
+.slide { padding-bottom: 80px; }
+.presenter-note { display: none; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="deck" id="deck">
+
+<!-- ============================================================ -->
+<!-- ACT I -- THE CORE PROBLEM                                     -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 1: Title -->
+<div class="slide bg-navy active" data-act="Title">
+  <div class="content-center">
+    <div class="act-label reveal">Good Driver Club</div>
+    <h1 class="reveal d1" style="font-size:64px; text-align:center;">Good Drivers<br>Saving Masterclass</h1>
+    <p class="subtitle reveal d2" style="text-align:center;">February 2026</p>
+  </div>
+</div>
+
+<!-- SLIDE 2: The Hook -- LINE BY LINE -->
+<div class="slide bg-white" data-act="Act I">
+  <div class="content-center">
+    <h1 style="color:var(--dark); font-size:52px; text-align:center; line-height:1.3;">
+      <span class="hook-line line1">Every year you <span style="text-decoration:underline; text-underline-offset:4px;">don't</span> get into an accident,</span>
+      <span class="hook-line line2">somebody makes money.</span>
+      <span class="hook-line line3">It's just not you.</span>
+    </h1>
+  </div>
+</div>
+
+<!-- SLIDE 3: Pain Point -- Stats with COUNTERS -->
+<div class="slide bg-off-white" data-act="Act I">
+  <span class="slide-tag">Pain Point</span>
+  <div class="content-center">
+    <h2 class="reveal" style="margin-bottom:48px;">Auto insurance costs have more than doubled.</h2>
+    <div class="stat-row">
+      <div class="stat reveal d1">
+        <div class="stat-number coral counter" data-target="152" data-suffix="%">0%</div>
+        <div class="stat-label">Surge in auto insurance costs (2018–2025)⁵</div>
+      </div>
+      <div class="stat reveal d2">
+        <div class="stat-number gold counter" data-target="54" data-suffix="%">0%</div>
+        <div class="stat-label">California auto insurance increase expected in 2025¹</div>
+      </div>
+      <div class="stat reveal d3">
+        <div class="stat-number blue counter" data-target="12.6" data-suffix="" data-decimal="1">0</div>
+        <div class="stat-label">Average vehicle age in the U.S. (years)²</div>
+      </div>
+    </div>
+    <div class="disclaimer reveal d4" style="margin-top:32px;">¹ California Globe, 2024 &nbsp;|&nbsp; ² S&P Global Mobility, 2024 &nbsp;|&nbsp; ³ Insurance Information Institute &nbsp;|&nbsp; ⁴ Bankrate &nbsp;|&nbsp; ⁵ Derived from III (2013–2022) &amp; Bankrate (2025) data</div>
+  </div>
+</div>
+
+<!-- SLIDE 4: Pain Point -- Chart with LINE DRAW -->
+<div class="slide bg-white" data-act="Act I">
+  <span class="slide-tag">Pain Point</span>
+  <div class="content-left">
+    <h3 class="reveal">What you pay for auto insurance has more than doubled in seven years.</h3>
+    <div class="reveal d1" style="margin-top:32px; width:100%; max-width:800px;">
+      <svg viewBox="0 0 800 300" style="width:100%;">
+        <defs>
+          <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#4FADCF"/>
+            <stop offset="100%" stop-color="#F59E0B"/>
+          </linearGradient>
+        </defs>
+        <line x1="80" y1="40" x2="80" y2="240" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="80" y1="240" x2="760" y2="240" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="70" y="240" text-anchor="end" fill="#94A3B8" font-size="12" font-family="DM Sans">$1,000</text>
+        <text x="70" y="140" text-anchor="end" fill="#94A3B8" font-size="12" font-family="DM Sans">$2,000</text>
+        <text x="70" y="50" text-anchor="end" fill="#94A3B8" font-size="12" font-family="DM Sans">$3,000</text>
+        <text x="100" y="265" text-anchor="middle" fill="#94A3B8" font-size="12" font-family="DM Sans">2018</text>
+        <text x="197" y="265" text-anchor="middle" fill="#94A3B8" font-size="12" font-family="DM Sans">2019</text>
+        <text x="294" y="265" text-anchor="middle" fill="#94A3B8" font-size="12" font-family="DM Sans">2020</text>
+        <text x="391" y="265" text-anchor="middle" fill="#94A3B8" font-size="12" font-family="DM Sans">2021</text>
+        <text x="488" y="265" text-anchor="middle" fill="#94A3B8" font-size="12" font-family="DM Sans">2022</text>
+        <text x="585" y="265" text-anchor="middle" fill="#94A3B8" font-size="12" font-family="DM Sans">2023</text>
+        <text x="682" y="265" text-anchor="middle" fill="#94A3B8" font-size="12" font-family="DM Sans">2024</text>
+        <text x="740" y="265" text-anchor="middle" fill="#94A3B8" font-size="12" font-family="DM Sans">2025</text>
+        <!-- ANIMATED LINE -->
+        <polyline class="draw-line" points="100,228 197,220 294,215 391,200 488,170 585,130 682,90 740,55" fill="none" stroke="url(#lineGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- PULSE DOTS -->
+        <circle class="pulse-dot pd-start" cx="100" cy="228" r="6" fill="#4FADCF"/>
+        <circle class="pulse-dot pd-end" cx="740" cy="55" r="6" fill="#F59E0B"/>
+        <!-- Labels appear after line -->
+        <text class="pulse-dot pd-start" x="100" y="218" text-anchor="middle" fill="#1E293B" font-size="14" font-weight="600" font-family="DM Sans">$1,058.10³</text>
+        <text class="pulse-dot pd-end" x="740" y="45" text-anchor="middle" fill="#1E293B" font-size="14" font-weight="600" font-family="DM Sans">$2,638.00⁴</text>
+      </svg>
+    </div>
+    <div class="disclaimer reveal d2">Sources: ¹ California Globe &nbsp;|&nbsp; ² S&P Global Mobility &nbsp;|&nbsp; ³ Insurance Information Institute &nbsp;|&nbsp; ⁴ Bankrate &nbsp;|&nbsp; ⁵ Derived from III &amp; Bankrate data</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: Unfair System -- BAR GROWTH + DONUT DRAW -->
+<div class="slide bg-off-white" data-act="Act I">
+  <span class="slide-tag">Pain Point</span>
+  <div class="content-split">
+    <div>
+      <h3 class="reveal">Where Your Insurance Dollar Goes</h3>
+      <p class="reveal d1" style="margin:16px 0 24px;">Of every dollar you pay in auto insurance:</p>
+      <div class="reveal d2" style="display:flex; gap:24px; align-items:flex-end;">
+        <div style="text-align:center;">
+          <div class="grow-bar gb1" style="width:100px; height:180px; background:var(--mid-gray); border-radius:8px 8px 0 0; display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:24px;">40%¹</div>
+          <div style="font-size:13px; color:var(--mid-gray); margin-top:8px;">Operational<br>Costs</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="grow-bar gb2" style="width:100px; height:270px; background:var(--blue); border-radius:8px 8px 0 0; display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:24px;">60%²</div>
+          <div style="font-size:13px; color:var(--mid-gray); margin-top:8px;">Payouts</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 class="reveal d3">94% never file a claim.⁴</h3>
+      <p class="reveal d4" style="margin:16px 0 24px;">That's the savings you never see.</p>
+      <div class="reveal d4" style="position:relative; width:220px; height:220px;">
+        <svg viewBox="0 0 220 220" style="width:220px; height:220px;">
+          <!-- Background track -->
+          <circle cx="110" cy="110" r="90" fill="none" stroke="#E2E8F0" stroke-width="30"/>
+          <!-- 94% arc -- blue, starts at top, draws clockwise -->
+          <circle cx="110" cy="110" r="90" fill="none" stroke="var(--blue)" stroke-width="30"
+            class="donut-draw" data-target-dash="531" data-delay="0"
+            stroke-dasharray="0 565" transform="rotate(-90 110 110)"/>
+          <!-- 6% arc -- coral, starts where 94% ends = rotate(94%*360 - 90) = rotate(248.4) -->
+          <circle cx="110" cy="110" r="90" fill="none" stroke="var(--coral)" stroke-width="30"
+            class="donut-draw" data-target-dash="34" data-delay="1200"
+            stroke-dasharray="0 565" transform="rotate(248.4 110 110)" opacity="0.6"/>
+        </svg>
+        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center;">
+          <div class="counter" data-target="94" data-suffix="%" style="font-size:36px; font-weight:700; color:var(--dark);">0%</div>
+          <div style="font-size:12px; color:var(--mid-gray);">never file a claim</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="disclaimer" style="position:absolute; bottom:24px; left:40px; right:40px;">¹ ² Team analysis based on State Farm® 2021 Annual Report &nbsp;|&nbsp; ³ Insurance Information Institute &nbsp;|&nbsp; ⁴ Derived from III data</div>
+</div>
+
+<!-- SLIDE 5b: The Silence -- Five Questions (Brand Guide p.10-11) -->
+<div class="slide bg-navy" data-act="Act I">
+  <div class="content-center">
+    <h2 class="reveal" style="margin-bottom:40px;">Five questions your insurance company won't answer.</h2>
+    <div style="display:flex; flex-direction:column; gap:20px; max-width:700px; width:100%;">
+      <div class="vp-stagger vs1" style="font-size:20px; color:rgba(255,255,255,0.9); padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.1);">How much of my premium subsidizes high-risk drivers?</div>
+      <div class="vp-stagger vs2" style="font-size:20px; color:rgba(255,255,255,0.9); padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.1);">What incentive do you have to lower my rate?</div>
+      <div class="vp-stagger vs3" style="font-size:20px; color:rgba(255,255,255,0.9); padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.1);">Why does the gap between what I pay and what I cost keep growing?</div>
+      <div class="vp-stagger vs4" style="font-size:20px; color:rgba(255,255,255,0.9); padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.1);">Where does the money go when I don't have an accident?</div>
+      <div class="vp-stagger vs5" style="font-size:20px; color:rgba(255,255,255,0.9); padding:12px 0;">Why do my rates go up when my record stays clean?</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ACT II -- THERE'S A DIFFERENT WAY                             -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 6: The Pivot -->
+<div class="slide bg-dark" data-act="Act II">
+  <div class="content-center">
+    <div class="act-label reveal">Act II</div>
+    <h1 class="reveal d1" style="font-size:52px;">We thought that was strange.<br>So we built something different.</h1>
+  </div>
+</div>
+
+<!-- SLIDE 7: Not Insurance -->
+<div class="slide bg-white" data-act="Act II">
+  <div class="content-center">
+    <h2 class="reveal" style="color:var(--blue); font-size:24px; font-family:var(--font-body); text-transform:uppercase; letter-spacing:3px;">Important</h2>
+    <h1 class="reveal d1" style="margin-top:16px;">Good Driver Club<br>Isn't Insurance.</h1>
+    <p class="subtitle reveal d2">It's a membership club that can save good drivers money.</p>
+  </div>
+</div>
+
+<!-- SLIDE 8: What Stays, What Changes -->
+<div class="slide bg-off-white" data-act="Act II">
+  <span class="slide-tag">Solution</span>
+  <div class="content-left">
+    <h2 class="reveal" style="margin-bottom:40px;">You keep your liability. The club handles the rest.</h2>
+    <div class="split-layout reveal d1">
+      <div class="split-left">
+        <div class="zone-title" style="color:var(--mid-gray);">Keep With Your Insurance Company</div>
+        <div class="zone-item"><span class="zone-icon gray">L</span> Liability Insurance</div>
+        <div class="zone-item"><span class="zone-icon gray">U</span> Uninsured/Underinsured (UMPD)</div>
+        <div class="zone-item"><span class="zone-icon gray">P</span> Personal Injury Protection (PIP)</div>
+        <div class="zone-item"><span class="zone-icon gray">M</span> Medical Payments (MedPay)</div>
+      </div>
+      <div class="split-right">
+        <div class="zone-title" style="color:var(--blue);">Move to Good Driver Club</div>
+        <div class="zone-item"><span class="zone-icon blue">C</span> Collision</div>
+        <div class="zone-item"><span class="zone-icon blue">C</span> Comprehensive</div>
+        <div class="zone-item"><span class="zone-icon blue">R</span> Roadside Assistance<br><span style="font-size:12px; color:var(--mid-gray);">Towing, jump-starts, lockout, fuel delivery, flat tires</span></div>
+        <div class="zone-item"><span class="zone-icon blue">T</span> Transportation Assistance<br><span style="font-size:12px; color:var(--mid-gray);">Car rental / rideshare vouchers, up to $40/day, max 30 days</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8b: Coverage Details Table -->
+<div class="slide bg-white" data-act="Act II">
+  <span class="slide-tag">Details</span>
+  <div class="content-left">
+    <h3 class="reveal" style="margin-bottom:20px;">What Each Type Means</h3>
+    <div class="reveal d1" style="width:100%; max-width:1000px; overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:13px; line-height:1.5;">
+        <thead>
+          <tr style="background:var(--navy); color:var(--white);">
+            <th style="padding:10px 12px; text-align:left; border-radius:8px 0 0 0;">Type</th>
+            <th style="padding:10px 12px; text-align:left;">When It Applies</th>
+            <th style="padding:10px 12px; text-align:left;">What's Included</th>
+            <th style="padding:10px 12px; text-align:left; border-radius:0 8px 0 0;">Requirement</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:var(--light-gray);"><td style="padding:10px 12px; font-weight:600;">Liability Insurance</td><td style="padding:10px 12px;">If you cause damage to a third party</td><td style="padding:10px 12px;">Bodily Injury, Property Damage</td><td style="padding:10px 12px;">Mandatory in 49 states (except NH)</td></tr>
+          <tr><td style="padding:10px 12px; font-weight:600;">UMPD / UIMPD</td><td style="padding:10px 12px;">Hit by a driver with no or insufficient insurance</td><td style="padding:10px 12px;">Bodily Injury, Property Damage</td><td style="padding:10px 12px;">Required in some states</td></tr>
+          <tr style="background:var(--light-gray);"><td style="padding:10px 12px; font-weight:600;">PIP</td><td style="padding:10px 12px;">No-fault (you/passengers injured)</td><td style="padding:10px 12px;">Medical bills, lost wages, essential services</td><td style="padding:10px 12px;">Required in no-fault states</td></tr>
+          <tr><td style="padding:10px 12px; font-weight:600;">MedPay</td><td style="padding:10px 12px;">Any accident (regardless of fault)</td><td style="padding:10px 12px;">Limited medical expenses for you/passengers (narrower than PIP)</td><td style="padding:10px 12px;">Optional</td></tr>
+          <tr style="background:linear-gradient(90deg, #E8F4F8, #D1ECFA);"><td style="padding:10px 12px; font-weight:600; color:var(--blue);">Collision ★</td><td style="padding:10px 12px;">Damage from impact with another object</td><td style="padding:10px 12px;">Repairs or replacement of your vehicle</td><td style="padding:10px 12px;">Optional</td></tr>
+          <tr style="background:linear-gradient(90deg, #E8F4F8, #D1ECFA);"><td style="padding:10px 12px; font-weight:600; color:var(--blue);">Comprehensive ★</td><td style="padding:10px 12px;">Non-collision events (theft, fire, flood, animal, vandalism)</td><td style="padding:10px 12px;">Repairs or replacement of your vehicle</td><td style="padding:10px 12px;">Optional</td></tr>
+          <tr style="background:linear-gradient(90deg, #E8F4F8, #D1ECFA);"><td style="padding:10px 12px; font-weight:600; color:var(--blue);">Roadside Assistance ★</td><td style="padding:10px 12px;">Non-collision emergencies</td><td style="padding:10px 12px;">Towing, jump-starts, lockout service, emergency fuel delivery, flat tires, minor mechanical first aid</td><td style="padding:10px 12px;">Optional</td></tr>
+          <tr style="background:linear-gradient(90deg, #E8F4F8, #D1ECFA);"><td style="padding:10px 12px; font-weight:600; color:var(--blue);">Transportation Assistance ★</td><td style="padding:10px 12px;">Vehicle repair downtime</td><td style="padding:10px 12px;">Car rental or rideshare vouchers; up to $40/day, max 30 days</td><td style="padding:10px 12px;">Optional</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="reveal d2" style="margin-top:16px; font-size:13px; color:var(--blue); font-weight:600;">★ = Move to Good Driver Club. A member's amount may differ depending on what they had with their insurance company, which the club matches.</p>
+  </div>
+</div>
+
+<!-- ★ SLIDE 9: FIXED -- "up to 40% of quote amount per plan period" (source PDF) ★ -->
+<div class="slide bg-blue" data-act="Act II">
+  <div class="content-center">
+    <h3 class="reveal" style="font-family:var(--font-body); opacity:0.8;">If nobody in the community needs a repair,<br>you keep most of your pledge.</h3>
+    <div class="reveal d1" style="margin-top:24px; font-size:18px; color:rgba(255,255,255,0.7);">Members have saved up to</div>
+    <div class="scale-up" style="margin-top:8px;">
+      <span class="big-number counter" data-target="40" data-suffix="%" style="color:var(--white);">0%</span>
+    </div>
+    <p class="reveal d2" style="font-size:22px; color:rgba(255,255,255,0.9); margin-top:16px;">of their quote amount per plan period.*</p>
+    <p class="reveal d3" style="font-size:14px; color:rgba(255,255,255,0.5); margin-top:32px; max-width:700px; line-height:1.6;">*Based on internal research, members could potentially save up to 40% compared to traditional insurance options. Savings are an estimate and are not guaranteed. Actual savings may vary based on individual factors and the driving behavior of the community.</p>
+  </div>
+</div>
+
+<!-- SLIDE 10: 4 Key Advantages -->
+<div class="slide bg-white" data-act="Act II">
+  <div class="content-left">
+    <h2 class="reveal" style="margin-bottom:40px;">What we'll cover.</h2>
+    <div class="vp-list">
+      <div class="vp-item vp-stagger vs1"><div class="vp-icon" style="font-weight:700; font-size:16px;">1</div><div class="vp-text"><h4>How the saving model works</h4></div></div>
+      <div class="vp-item vp-stagger vs2"><div class="vp-icon" style="font-weight:700; font-size:16px;">2</div><div class="vp-text"><h4>The partner shop network</h4></div></div>
+      <div class="vp-item vp-stagger vs3"><div class="vp-icon" style="font-weight:700; font-size:16px;">3</div><div class="vp-text"><h4>Who's eligible to join</h4></div></div>
+      <div class="vp-item vp-stagger vs4"><div class="vp-icon" style="font-weight:700; font-size:16px;">4</div><div class="vp-text"><h4>Who's behind Good Driver Club</h4></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11: Transition to Act III -->
+<div class="slide bg-navy" data-act="Act III">
+  <div class="content-center">
+    <div class="act-label reveal">Act III</div>
+    <h1 class="reveal d1">Support when you need it.<br>Savings when you don't.</h1>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ACT III -- HERE'S HOW IT ACTUALLY WORKS                       -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 12: Saving Model -- Video -->
+<div class="slide bg-off-white" data-act="Act III">
+  <span class="slide-tag">Saving Model</span>
+  <div class="content-center">
+    <h2 class="reveal">When nobody has a repair that qualifies,<br>everybody saves.</h2>
+    <p class="reveal d1" style="margin-top:20px; max-width:600px; text-align:center;">You pay a service fee. 80% stays in your bank account. If the community drives safely, most of that money comes back to you.</p>
+    <div class="reveal d2" style="margin-top:40px; width:100%; max-width:720px; aspect-ratio:16/9; background:var(--navy); border-radius:12px; display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative;">
+      <div style="width:72px; height:72px; border-radius:50%; background:rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center;">
+        <div style="width:0; height:0; border-top:18px solid transparent; border-bottom:18px solid transparent; border-left:28px solid white; margin-left:6px;"></div>
+      </div>
+      <div style="position:absolute; bottom:20px; left:0; right:0; text-align:center; font-size:13px; color:rgba(255,255,255,0.5);">Play: How the saving model works (0:54)</div>
+    </div>
+    <p class="reveal d3" style="margin-top:16px; font-size:13px; color:var(--mid-gray);">Presenter: play Good_Driver_How_It_Works_ANI_16x9_v01.mp4</p>
+  </div>
+</div>
+
+<!-- SLIDE 12b: Saving Model -- 20/40/40 Conceptual Breakdown -->
+<div class="slide bg-white" data-act="Act III">
+  <span class="slide-tag">Saving Model</span>
+  <div class="content-split">
+    <div>
+      <h3 class="reveal">Here's how your pledge breaks down.</h3>
+      <p class="reveal d1" style="margin-top:16px;">You pay a service fee. The rest stays in your account. If the community drives safely, you keep what isn't spent.</p>
+      <div class="reveal d2" style="margin-top:24px;">
+        <div style="font-size:15px; color:var(--text); line-height:2;">
+          <strong style="color:var(--mid-gray);">Service Fee</strong>: 20% goes to run the club. That's fixed.<br>
+          <strong style="color:var(--blue);">Projected Contributions</strong>: Small, capped weekly amounts to help with others' repairs. Maximum 7.5% of your pledge per week.<br>
+          <strong style="color:var(--mint);">Estimated Savings</strong>: What you keep when the community drives well.
+        </div>
+      </div>
+      <div class="disclaimer reveal d3" style="margin-top:16px;">Total Shared Amount = (Weekly Shared Amount + Total Pledge Amount of All Members) × Pledge Amount Balance of Each Member</div>
+    </div>
+    <div class="reveal d2" style="display:flex; justify-content:center; align-items:flex-end; gap:0; height:320px;">
+      <!-- Three-bar stack -->
+      <div style="width:180px; display:flex; flex-direction:column; border-radius:12px; overflow:hidden;" class="grow-stack">
+        <div style="flex:2; background:var(--mid-gray); display:flex; align-items:center; justify-content:center; flex-direction:column; color:white; padding:8px;">
+          <div style="font-size:32px; font-weight:700;">20%</div>
+          <div style="font-size:11px; opacity:0.85; margin-top:4px;">Service Fee</div>
+        </div>
+        <div style="flex:4; background:var(--blue); display:flex; align-items:center; justify-content:center; flex-direction:column; color:white; padding:8px;">
+          <div style="font-size:32px; font-weight:700;">40%</div>
+          <div style="font-size:11px; opacity:0.85; margin-top:4px; text-align:center;">Projected<br>Contributions</div>
+        </div>
+        <div style="flex:4; background:var(--mint); display:flex; align-items:center; justify-content:center; flex-direction:column; color:white; padding:8px;">
+          <div style="font-size:32px; font-weight:700;">40%</div>
+          <div style="font-size:11px; opacity:0.85; margin-top:4px; text-align:center;">Estimated<br>Savings</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="reveal d4" style="font-size:13px; color:var(--mid-gray); margin-top:24px; max-width:800px; line-height:1.5;">*Based on internal research, members could potentially save up to 40% compared to traditional insurance options. Savings are not guaranteed. Actual savings may vary based on individual factors and the driving behavior of the community.</p>
+</div>
+
+<!-- ★ SLIDE 12c: FIXED -- Uses brand guide canonical example ($481.73 quote) ★ -->
+<div class="slide bg-off-white" data-act="Act III">
+  <span class="slide-tag">Saving Model</span>
+  <div class="content-split">
+    <div>
+      <h3 class="reveal">A real statement. Week by week.</h3>
+      <p class="reveal d1" style="margin-top:16px;">Every Monday, members see exactly what happened: which repairs qualified, what the community shared, and what's left in their balance.</p>
+      <div class="note-box reveal d2">
+        <strong>What the statement shows:</strong><br>
+        Membership Quote: $481.73<br>
+        Service Fee (20%): $96.35<br>
+        Pledge Balance (80%): $385.38<br>
+        <div style="margin-top:8px; border-top:1px solid var(--light-gray); padding-top:8px;">
+          25 weeks of data. Every week itemized.<br>
+          Weekly contribution amounts ranging from $0.00 to $9.08.<br>
+          Weekly surplus you keep: visible in real time.
+        </div>
+        <div style="margin-top:8px; font-weight:600; color:var(--mint);">
+          Total shared over 6 months: $192.11<br>
+          Total savings: $193.27 (40% of quote)
+        </div>
+      </div>
+    </div>
+    <div class="reveal d3" style="display:flex; justify-content:center;">
+      <!-- PLACEHOLDER: Actual sharing statement screenshot -->
+      <div style="width:320px; min-height:400px; background:var(--navy); border-radius:16px; padding:20px; color:white; position:relative; overflow:hidden;">
+        <div style="font-size:11px; opacity:0.4; text-transform:uppercase; letter-spacing:1px;">App Screenshot Placeholder</div>
+        <div style="margin-top:12px; font-size:14px; font-weight:600;">Weekly Statement</div>
+        <div style="margin-top:8px; font-size:11px; opacity:0.6;">Effective Period: 03/30/2025 – 09/28/2025</div>
+        <!-- Header row -->
+        <div style="margin-top:8px; font-size:10px; opacity:0.7;">
+          <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.15);">
+            <span>Quote: $481.73</span><span>Fee: $96.35</span><span>Balance: $385.38</span>
+          </div>
+        </div>
+        <!-- Mock table rows -->
+        <div style="margin-top:12px; font-size:10px; display:flex; justify-content:space-between; opacity:0.5; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:6px;">
+          <span>Week</span><span>Date</span><span>Shared</span><span>Surplus</span>
+        </div>
+        <div style="font-size:10px; opacity:0.7; margin-top:4px;">
+          <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span>1</span><span>03/30</span><span>$6.19</span><span style="color:#34D399;">$9.23</span></div>
+          <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span>2</span><span>04/06</span><span>$7.83</span><span style="color:#34D399;">$7.59</span></div>
+          <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span>3</span><span>04/13</span><span>$5.47</span><span style="color:#34D399;">$9.95</span></div>
+          <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span>4</span><span>04/20</span><span>$9.08</span><span style="color:#34D399;">$6.34</span></div>
+          <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span>5</span><span>04/27</span><span>$8.22</span><span style="color:#34D399;">$7.20</span></div>
+          <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span>⋮</span><span>⋮</span><span>⋮</span><span>⋮</span></div>
+          <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span>25</span><span>09/28</span><span>$6.03</span><span style="color:#34D399;">$9.39</span></div>
+        </div>
+        <div style="margin-top:12px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.15); font-size:12px;">
+          <div style="display:flex; justify-content:space-between;"><span>Total Shared:</span><span>$192.11</span></div>
+          <div style="display:flex; justify-content:space-between; margin-top:4px; color:#34D399; font-weight:700;"><span>YOU SAVED:</span><span>$193.27 (40%)</span></div>
+        </div>
+        <!-- Replace indicator -->
+        <div style="position:absolute; bottom:12px; left:0; right:0; text-align:center; font-size:10px; opacity:0.3;">
+          ↑ REPLACE WITH ACTUAL APP SCREENSHOT ↑
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ★ SLIDE 13: FIXED -- Brand guide canonical example ($481.73 quote, 40% savings of quote) ★ -->
+<div class="slide bg-white" data-act="Act III">
+  <span class="slide-tag">Saving Model</span>
+  <div class="content-split">
+    <div>
+      <h3 class="reveal">A real member. Six months. Here's the statement.</h3>
+      <div class="reveal d1" style="margin-top:24px;">
+        <div style="display:flex; gap:24px; align-items:baseline;">
+          <div class="stat">
+            <div class="stat-number mint counter" data-target="193" data-prefix="$" data-suffix="" style="font-size:64px;">$0</div>
+            <div class="stat-label">Savings (40% of quote)</div>
+          </div>
+          <div class="stat">
+            <div style="font-size:18px; color:var(--mid-gray);">on a $481.73 membership quote</div>
+          </div>
+        </div>
+      </div>
+      <div class="note-box reveal d2">
+        <strong>6-Month Statement</strong><br>
+        Membership Quote: $481.73<br>
+        Service Fee (20%): $96.35<br>
+        Pledge Balance (80%): $385.38<br>
+        Total Contributions: $192.11<br>
+        <strong style="color:var(--mint);">Remaining Pledge (Savings): $193.27</strong>
+        <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--light-gray); font-size:13px; color:var(--mid-gray);">
+          <strong style="color:var(--text);">Key safeguard:</strong> Weekly contribution capped at <strong style="color:var(--text);">7.5%</strong> of pledge amount.<br>
+          <strong style="color:var(--text);">Total cost to member:</strong> $96.35 (fee) + $192.11 (contributions) = $288.46<br>
+          <strong style="color:var(--text);">Savings:</strong> $193.27 returned = 40% of the $481.73 quote
+        </div>
+      </div>
+    </div>
+    <div class="reveal d3" style="display:flex; justify-content:center;">
+      <div style="position:relative; width:220px; height:220px;">
+        <svg viewBox="0 0 220 220" style="width:220px; height:220px;">
+          <circle cx="110" cy="110" r="80" fill="none" stroke="#E2E8F0" stroke-width="28"/>
+          <!-- Savings: 40% = 201 of 503 circumference, starts at top -->
+          <circle cx="110" cy="110" r="80" fill="none" stroke="#10B981" stroke-width="28"
+            class="donut-draw" data-target-dash="201"
+            stroke-dasharray="0 503" transform="rotate(-90 110 110)"/>
+          <!-- Service Fee: 20% = 101 of 503, starts at 40% = rotate(54) -->
+          <circle cx="110" cy="110" r="80" fill="none" stroke="#94A3B8" stroke-width="28"
+            class="donut-draw" data-target-dash="101" data-delay="400"
+            stroke-dasharray="0 503" transform="rotate(54 110 110)"/>
+          <!-- Contributions: 40% = 201 of 503, starts at 60% = rotate(126) -->
+          <circle cx="110" cy="110" r="80" fill="none" stroke="#1B6B9C" stroke-width="28"
+            class="donut-draw" data-target-dash="201" data-delay="800"
+            stroke-dasharray="0 503" transform="rotate(126 110 110)"/>
+        </svg>
+        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center;">
+          <div style="font-size:28px; font-weight:700; color:var(--mint);">40%</div>
+          <div style="font-size:12px; color:var(--mid-gray);">of quote<br>returned</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="reveal d4" style="font-size:13px; color:var(--mid-gray); margin-top:24px; max-width:800px; line-height:1.5;">Our member's experience. Your results will vary. Based on internal research, members could potentially save up to 40% compared to traditional insurance options. Savings are not guaranteed. Actual savings depend on driving behavior, location, members, vehicle type, and repair request history.</p>
+</div>
+
+<!-- SLIDE 14: When Life Happens -- STACK GROWTH -->
+<div class="slide bg-navy" data-act="Act III">
+  <span class="slide-tag">Saving Model</span>
+  <div class="content-split">
+    <div>
+      <h2 class="reveal">When something does happen,<br>the community shares the cost.</h2>
+      <p class="reveal d1" style="margin-top:20px;">You're never paying for it alone.</p>
+    </div>
+    <div class="reveal d2" style="display:flex; justify-content:center;">
+      <div class="cost-stack grow-stack">
+        <div class="cost-segment" style="flex:2; background:var(--mid-gray);">
+          <span class="pct">20%</span>
+          <span class="lbl">Service Fee</span>
+        </div>
+        <div class="cost-segment" style="flex:8; background:var(--blue);">
+          <span class="pct">80%</span>
+          <span class="lbl">Pledge Amount</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 15: Repair Math -- SEQUENTIAL CALC -->
+<div class="slide bg-off-white" data-act="Act III">
+  <span class="slide-tag">Saving Model</span>
+  <div class="content-split">
+    <div>
+      <h3 class="reveal">Example: Repair Request #202519</h3>
+      <div class="math-block" style="margin-top:24px;">
+        <div class="math-line math-calc mc1"><span class="label">Repair Costs</span><span class="value">$10,000</span></div>
+        <div class="math-line math-calc mc2"><span class="label">− Your Balance</span><span class="value neg">−$700</span></div>
+        <div class="math-line math-calc mc3"><span class="label">− Your First $1,000</span><span class="value neg">−$1,000</span></div>
+        <div class="math-line math-calc mc4"><span class="label">= Community Contribution</span><span class="value" style="color:var(--blue);">$8,300</span></div>
+      </div>
+    </div>
+    <div>
+      <p class="reveal d2">The community handles <strong>83%</strong> of this repair. Your responsibility is limited to your balance and your first $1,000.</p>
+      <div class="note-box reveal d3">
+        <strong>How it breaks down:</strong><br>
+        Repair Costs = Your Balance + Your First $1,000 + Community Contribution
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 16: How to Request Service -->
+<div class="slide bg-white" data-act="Act III">
+  <span class="slide-tag">Saving Model</span>
+  <div class="content-left">
+    <h2 class="reveal" style="margin-bottom:32px;">How to File a Repair Request</h2>
+    <div class="steps">
+      <div class="step reveal d1"><div class="step-num">1</div><div class="step-content"><div class="step-title">Open the Good Driver Club app and tap Report Event</div><div class="step-desc">Start the process directly from your phone.</div></div></div>
+      <div class="step reveal d2"><div class="step-num">2</div><div class="step-content"><div class="step-title">Upload damage photos and contact details</div><div class="step-desc">Quick photo upload. All submissions are secure.</div></div></div>
+      <div class="step reveal d3"><div class="step-num">3</div><div class="step-content"><div class="step-title">A Service Advisor will reach out</div><div class="step-desc">Personal guidance through the entire process.</div></div></div>
+      <div class="step reveal d4"><div class="step-num">4</div><div class="step-content"><div class="step-title">Visit the assigned partner shop</div><div class="step-desc">Damage assessment and repair scheduling.</div></div></div>
+      <div class="step reveal d5"><div class="step-num">5</div><div class="step-content"><div class="step-title">Pay your first $1,000 and your balance at pickup</div><div class="step-desc">That's it. The community handles the rest.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 17: Repair Network -- COUNTERS -->
+<div class="slide bg-ice" data-act="Act III">
+  <span class="slide-tag">Repair Service</span>
+  <div class="content-center">
+    <h2 class="reveal">5,000+ shops. Limited Lifetime warranty. Here are the numbers.</h2>
+    <div class="stat-row" style="margin-top:48px;">
+      <div class="stat reveal d1">
+        <div class="stat-number blue counter" data-target="5000" data-suffix="+" style="font-size:56px;">0+</div>
+        <div class="stat-label">Partner shops across the U.S.</div>
+      </div>
+      <div class="stat reveal d2">
+        <div class="stat-number mint" style="font-size:40px;">Limited Lifetime</div>
+        <div class="stat-label">warranty on workmanship & repair quality</div>
+      </div>
+      <div class="stat reveal d3">
+        <div class="stat-number sky counter" data-target="15" data-suffix=" mi" style="font-size:56px;">0 mi</div>
+        <div class="stat-label">Multiple trusted shop options within radius (up to 25 mi in remote areas)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 18: Repair Network -- Partners -->
+<div class="slide bg-white" data-act="Act III">
+  <span class="slide-tag">Repair Service</span>
+  <div class="content-left">
+    <h3 class="reveal">30 Years of Experience in Auto Physical Damage</h3>
+    <p class="reveal d1" style="margin:12px 0 24px;">Led by David Clark, former executive at leading U.S. auto insurance companies, Chair of APD Sub-Committee at APCIA, member of the Electric Vehicle Sub-Committee at APCIA. Expert in optimizing workflows using AI and ML to enhance vendor services.</p>
+    <div class="card-row reveal d2">
+      <div class="card"><div class="card-title">Innovation Group</div><p>Covers 85% of U.S. population within 20-mile radius (per Innovation Group). I-CAR, EPA, OSHA certified. Limited Lifetime warranty.</p></div>
+      <div class="card"><div class="card-title">ServiceUp</div><p>Concierge pick-up & delivery. 4.8/5 customer satisfaction (per ServiceUp). One-stop solutions.</p></div>
+      <div class="card"><div class="card-title">CrashBay</div><p>Top-tier collision repair. Trusted shops with Google ratings for booking confidence.</p></div>
+    </div>
+    <div class="card-row reveal d3">
+      <div class="card"><div class="card-title">Copart</div><p>Salvage vehicle auction</p></div>
+      <div class="card"><div class="card-title">LKQ + Safelite</div><p>Alternative parts & windshield repair/replacement</p></div>
+      <div class="card"><div class="card-title">Nexterra + ScoutWorks + Elitek</div><p>Hail repair, damage assessment, mobile diagnostics</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 19: Eligibility -->
+<div class="slide bg-off-white" data-act="Act III">
+  <span class="slide-tag">Enrollment Eligibility</span>
+  <div class="content-left">
+    <h2 class="reveal" style="margin-bottom:36px;">Being Selective Helps Keep<br>Everyone's Costs Lower.</h2>
+    <div class="eligible-grid reveal d1">
+      <div class="eligible-col yes">
+        <h3 style="color:var(--blue);">✓ Eligible</h3>
+        <ul>
+          <li>Private passenger vehicles, no more than 9 seats</li>
+          <li>Original retail value not exceeding $100,000</li>
+          <li>European/American vehicles up to 15 years; others up to 20</li>
+          <li>Annual mileage no more than 30,000 miles</li>
+        </ul>
+      </div>
+      <div class="eligible-col no">
+        <h3 style="color:var(--dark);">✗ Not Eligible</h3>
+        <ul>
+          <li>Rideshare or commercial vehicles</li>
+          <li>Antique vehicles, motorcycles, high-performance</li>
+          <li>Vehicles without liability insurance</li>
+          <li>Residents of NY, AK, HI, MA, RI</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 20: Renewal Rules -->
+<div class="slide bg-white" data-act="Act III">
+  <span class="slide-tag">Enrollment Eligibility</span>
+  <div class="content-left">
+    <h3 class="reveal">Membership Renewal Rules</h3>
+    <div class="steps" style="margin-top:24px;">
+      <div class="step reveal d1"><div class="step-num" style="background:var(--navy);">1</div><div class="step-content"><div class="step-title">Repair Request Limit</div><div class="step-desc">Up to 2 repair requests per 6-month period.</div></div></div>
+      <div class="step reveal d2"><div class="step-num" style="background:var(--navy);">2</div><div class="step-content"><div class="step-title">Glass-Only Exception</div><div class="step-desc">One glass-only event (e.g., cracked windshield) is excluded from the 2-request limit.</div></div></div>
+      <div class="step reveal d3"><div class="step-num" style="background:var(--navy);">3</div><div class="step-content"><div class="step-title">Renewal Eligibility</div><div class="step-desc">More than 2 qualifying repairs (beyond the glass exception) = not eligible for renewal.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 21: Where Your 20% Goes -- VP STAGGER -->
+<div class="slide bg-navy" data-act="Act III">
+  <span class="slide-tag">Where Your 20% Goes</span>
+  <div class="content-split">
+    <div>
+      <h2 class="reveal">We don't touch what<br>we don't earn.</h2>
+      <p class="reveal d1" style="margin-top:16px;">We take 20%. What that covers.</p>
+    </div>
+    <div>
+      <div class="vp-list">
+        <div class="vp-item vp-stagger vs1"><div class="vp-icon" style="font-weight:700; font-size:14px;">01</div><div class="vp-text"><h4>5,000+ Partner Shops</h4><p>Verified, high-quality shops nationwide</p></div></div>
+        <div class="vp-item vp-stagger vs2"><div class="vp-icon" style="font-weight:700; font-size:14px;">02</div><div class="vp-text"><h4>Your Service Advisor</h4><p>One person handles your repair, start to finish</p></div></div>
+        <div class="vp-item vp-stagger vs3"><div class="vp-icon" style="font-weight:700; font-size:14px;">03</div><div class="vp-text"><h4>Weekly Statements</h4><p>Every repair, every invoice, every dollar. Visible</p></div></div>
+        <div class="vp-item vp-stagger vs4"><div class="vp-icon" style="font-weight:700; font-size:14px;">04</div><div class="vp-text"><h4>The App</h4><p>File a repair request, track your balance, see what's happening</p></div></div>
+        <div class="vp-item vp-stagger vs5"><div class="vp-icon" style="font-weight:700; font-size:14px;">05</div><div class="vp-text"><h4>Led by Industry Experts</h4><p>Veterans from technology, automotive, and insurance. Data-driven tools with real-world experience</p></div></div>
+        <div class="vp-item vp-stagger vs6"><div class="vp-icon" style="font-weight:700; font-size:14px;">06</div><div class="vp-text"><h4>Growth Through Reputation, Not Ads</h4><p>The product speaks for itself. Members tell people they trust.</p></div></div>
+        <div class="vp-item vp-stagger vs7"><div class="vp-icon" style="font-weight:700; font-size:14px;">07</div><div class="vp-text"><h4>Support</h4><p>24/7 AI support. 20/7 live chat.</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ACT IV -- YOU CAN TRUST THIS                                  -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 22: 5 Reasons Intro -->
+<div class="slide bg-dark" data-act="Act IV">
+  <div class="content-center">
+    <div class="act-label reveal">Act IV</div>
+    <h1 class="reveal d1">Why people trust this.</h1>
+    <div class="vp-list reveal d2" style="align-items:center; margin-top:32px; gap:12px;">
+      <div style="font-size:18px; opacity:0.7;">Transparency</div>
+      <div style="font-size:18px; opacity:0.7;">Data Security</div>
+      <div style="font-size:18px; opacity:0.7;">Who's Behind It</div>
+      <div style="font-size:18px; opacity:0.7;">What We Stand For</div>
+      <div style="font-size:18px; opacity:0.7;">What Members Say</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 23: Transparency -- BEAT LINES -->
+<div class="slide bg-white" data-act="Act IV">
+  <span class="slide-tag">Transparency</span>
+  <div class="content-center">
+    <h2 class="reveal">You see where every dollar goes.<br>No black boxes.</h2>
+    <div style="margin-top:48px; display:flex; flex-direction:column; gap:24px; align-items:center;">
+      <p class="beat-line b1" style="font-size:22px; text-align:center;">Contribute after knowing the event.</p>
+      <p class="beat-line b2" style="font-size:22px; text-align:center;">Know where your money goes.</p>
+      <p class="beat-line b3" style="font-size:22px; text-align:center; font-weight:600; color:var(--blue);">Keep what isn't spent.</p>
+    </div>
+    <p class="reveal d3" style="margin-top:36px; font-size:18px; color:var(--mid-gray); text-align:center;">Weekly. Itemized. With photos.</p>
+  </div>
+</div>
+
+<!-- ★ SLIDE 24: Transparency -- App Proof Screens -- CAROUSEL NOW 1.5s ★ -->
+<div class="slide bg-off-white" data-act="Act IV">
+  <span class="slide-tag">Transparency</span>
+  <div class="content-left">
+    <h3 class="reveal" style="margin-bottom:32px;">All dollars accounted for. Updated weekly.</h3>
+    <div class="reveal d1" style="display:flex; gap:48px; align-items:center; width:100%; max-width:1000px;">
+      <!-- Phone frame -->
+      <div style="flex-shrink:0; position:relative; width:260px; height:460px; background:var(--dark); border-radius:32px; padding:12px; box-shadow:0 20px 60px rgba(0,0,0,0.15);">
+        <!-- Notch -->
+        <div style="position:absolute; top:8px; left:50%; transform:translateX(-50%); width:80px; height:6px; background:var(--navy); border-radius:3px;"></div>
+        <!-- Screen -->
+        <div id="phoneCarousel" style="width:100%; height:100%; border-radius:22px; overflow:hidden; position:relative; background:var(--navy);">
+          <!-- Screen 1: Platform Health -->
+          <div class="phone-screen" style="position:absolute; inset:0; padding:24px 20px; color:white; transition:opacity 0.6s ease, transform 0.6s ease;">
+            <div style="font-size:9px; opacity:0.4; text-transform:uppercase; letter-spacing:1.5px;">Transparency</div>
+            <div style="margin-top:10px; font-size:16px; font-weight:700;">Platform Health</div>
+            <div style="margin-top:20px; font-size:13px;">
+              <div style="display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.08);"><span style="opacity:0.6;">Active Plans</span><span style="color:#34D399; font-weight:600;">4,147</span></div>
+              <div style="display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.08);"><span style="opacity:0.6;">Total Pledge Balance</span><span style="color:#34D399; font-weight:600;">$1.7M+</span></div>
+              <div style="display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.08);"><span style="opacity:0.6;">Donation Balance</span><span style="font-weight:600;">$1.9M</span></div>
+              <div style="display:flex; justify-content:space-between; padding:12px 0;"><span style="opacity:0.4; font-size:10px;">As of Sep 30, 2025</span></div>
+            </div>
+            <div style="position:absolute; bottom:16px; left:0; right:0; text-align:center; font-size:9px; opacity:0.2;">REPLACE WITH APP SCREENSHOT</div>
+          </div>
+          <!-- Screen 2: Announcements -->
+          <div class="phone-screen" style="position:absolute; inset:0; padding:24px 20px; color:white; opacity:0; transform:translateX(100%); transition:opacity 0.6s ease, transform 0.6s ease;">
+            <div style="font-size:9px; opacity:0.4; text-transform:uppercase; letter-spacing:1.5px;">Transparency</div>
+            <div style="margin-top:10px; font-size:16px; font-weight:700;">Announcements</div>
+            <div style="margin-top:20px; display:flex; flex-direction:column; gap:10px;">
+              <div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:14px;">
+                <div style="font-weight:700; font-size:14px;">#202539</div>
+                <div style="opacity:0.6; margin-top:4px; font-size:12px;">3 Events · $8,510.34 Authorized</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:14px;">
+                <div style="font-weight:700; font-size:14px;">#202538</div>
+                <div style="opacity:0.6; margin-top:4px; font-size:12px;">10 Events · $28,165.46 Authorized</div>
+              </div>
+            </div>
+            <div style="position:absolute; bottom:16px; left:0; right:0; text-align:center; font-size:9px; opacity:0.2;">REPLACE WITH APP SCREENSHOT</div>
+          </div>
+          <!-- Screen 3: Contribution Amount -->
+          <div class="phone-screen" style="position:absolute; inset:0; padding:24px 20px; color:white; opacity:0; transform:translateX(100%); transition:opacity 0.6s ease, transform 0.6s ease;">
+            <div style="font-size:9px; opacity:0.4; text-transform:uppercase; letter-spacing:1.5px;">Transparency</div>
+            <div style="margin-top:10px; font-size:16px; font-weight:700;">Contribution Amount</div>
+            <div style="margin-top:20px; font-size:13px;">
+              <div style="padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.08);">Actual Loss: <span style="font-weight:600;">$30,124.82</span></div>
+              <div style="padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.08);">− Out-of-Pocket: <span style="font-weight:600;">−$2,000.00</span></div>
+              <div style="padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.08);">− Pledge Balance: <span style="font-weight:600;">−$957.63</span></div>
+              <div style="padding:14px 0 0; font-weight:700; color:#4FADCF; font-size:15px;">Authorized: $27,167.19</div>
+            </div>
+            <div style="position:absolute; bottom:16px; left:0; right:0; text-align:center; font-size:9px; opacity:0.2;">REPLACE WITH APP SCREENSHOT</div>
+          </div>
+          <!-- Screen 4: Damage Photos -->
+          <div class="phone-screen" style="position:absolute; inset:0; padding:24px 20px; color:white; opacity:0; transform:translateX(100%); transition:opacity 0.6s ease, transform 0.6s ease;">
+            <div style="font-size:9px; opacity:0.4; text-transform:uppercase; letter-spacing:1.5px;">Transparency</div>
+            <div style="margin-top:10px; font-size:16px; font-weight:700;">Damage Photos</div>
+            <div style="margin-top:20px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div style="background:rgba(255,255,255,0.06); border-radius:8px; aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:28px; opacity:0.3;">📷</div>
+              <div style="background:rgba(255,255,255,0.06); border-radius:8px; aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:28px; opacity:0.3;">📷</div>
+              <div style="background:rgba(255,255,255,0.06); border-radius:8px; aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:28px; opacity:0.3;">📷</div>
+              <div style="background:rgba(255,255,255,0.06); border-radius:8px; aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:28px; opacity:0.3;">📷</div>
+            </div>
+            <div style="position:absolute; bottom:16px; left:0; right:0; text-align:center; font-size:9px; opacity:0.2;">REPLACE WITH APP SCREENSHOT</div>
+          </div>
+          <!-- Screen 5: Invoices & Receipts -->
+          <div class="phone-screen" style="position:absolute; inset:0; padding:24px 20px; color:white; opacity:0; transform:translateX(100%); transition:opacity 0.6s ease, transform 0.6s ease;">
+            <div style="font-size:9px; opacity:0.4; text-transform:uppercase; letter-spacing:1.5px;">Transparency</div>
+            <div style="margin-top:10px; font-size:16px; font-weight:700;">Invoices & Receipts</div>
+            <div style="margin-top:20px; display:flex; flex-direction:column; gap:8px;">
+              <div style="background:rgba(255,255,255,0.06); border-radius:8px; padding:14px; font-size:12px; opacity:0.6;">Invoice_202539_01.pdf</div>
+              <div style="background:rgba(255,255,255,0.06); border-radius:8px; padding:14px; font-size:12px; opacity:0.6;">Receipt_shop_estimate.pdf</div>
+              <div style="background:rgba(255,255,255,0.06); border-radius:8px; padding:14px; font-size:12px; opacity:0.6;">Final_repair_invoice.pdf</div>
+            </div>
+            <div style="position:absolute; bottom:16px; left:0; right:0; text-align:center; font-size:9px; opacity:0.2;">REPLACE WITH APP SCREENSHOT</div>
+          </div>
+          <!-- Screen 6: Incident Information -->
+          <div class="phone-screen" style="position:absolute; inset:0; padding:24px 20px; color:white; opacity:0; transform:translateX(100%); transition:opacity 0.6s ease, transform 0.6s ease;">
+            <div style="font-size:9px; opacity:0.4; text-transform:uppercase; letter-spacing:1.5px;">Transparency</div>
+            <div style="margin-top:10px; font-size:16px; font-weight:700;">Incident Information</div>
+            <div style="margin-top:20px; display:flex; flex-direction:column; gap:8px;">
+              <div style="background:rgba(255,255,255,0.06); border-radius:8px; padding:10px 14px; font-size:11px; display:flex; justify-content:space-between;"><span style="opacity:0.5;">Vehicle</span><span>2023 BMW X3</span></div>
+              <div style="background:rgba(255,255,255,0.06); border-radius:8px; padding:10px 14px; font-size:11px; display:flex; justify-content:space-between;"><span style="opacity:0.5;">Date of Incident</span><span>07/18/2025</span></div>
+              <div style="background:rgba(255,255,255,0.06); border-radius:8px; padding:10px 14px; font-size:11px; display:flex; justify-content:space-between;"><span style="opacity:0.5;">Location</span><span>Seattle, WA 98101</span></div>
+              <div style="background:rgba(255,255,255,0.06); border-radius:8px; padding:10px 14px; font-size:11px; display:flex; justify-content:space-between;"><span style="opacity:0.5;">Contribution Amount</span><span style="color:#4dd0e1;">$678.11</span></div>
+            </div>
+            <div style="position:absolute; bottom:16px; left:0; right:0; text-align:center; font-size:9px; opacity:0.2;">REPLACE WITH APP SCREENSHOT</div>
+          </div>
+        </div>
+      </div>
+      <!-- Labels + dots -->
+      <div style="flex:1;">
+        <div id="phoneLabel" style="font-family:var(--font-display); font-size:28px; font-weight:600; color:var(--dark); transition:opacity 0.3s;">Platform Health</div>
+        <p id="phoneDesc" style="font-size:16px; color:var(--mid-gray); margin-top:12px; line-height:1.6; transition:opacity 0.3s;">4,147 active plans. $1.7M+ total pledge balance. $1.9M donation balance. Published weekly. As of Sep 30, 2025.</p>
+        <!-- Dots -->
+        <div style="display:flex; gap:8px; margin-top:24px;">
+          <div class="phone-dot active" style="width:8px; height:8px; border-radius:50%; background:var(--blue); transition:background 0.3s, transform 0.3s;"></div>
+          <div class="phone-dot" style="width:8px; height:8px; border-radius:50%; background:var(--light-gray); transition:background 0.3s, transform 0.3s;"></div>
+          <div class="phone-dot" style="width:8px; height:8px; border-radius:50%; background:var(--light-gray); transition:background 0.3s, transform 0.3s;"></div>
+          <div class="phone-dot" style="width:8px; height:8px; border-radius:50%; background:var(--light-gray); transition:background 0.3s, transform 0.3s;"></div>
+          <div class="phone-dot" style="width:8px; height:8px; border-radius:50%; background:var(--light-gray); transition:background 0.3s, transform 0.3s;"></div>
+          <div class="phone-dot" style="width:8px; height:8px; border-radius:50%; background:var(--light-gray); transition:background 0.3s, transform 0.3s;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 25: Data Security -->
+<div class="slide bg-white" data-act="Act IV">
+  <span class="slide-tag">Data Security</span>
+  <div class="content-center">
+    <h2 class="reveal">Your data is encrypted.<br><span style="white-space:nowrap;">Same standards as Apple, Google, and Uber.</span></h2>
+    <div class="card-row" style="max-width:700px; margin-top:40px;">
+      <div class="card card-deal cd1" style="text-align:center; flex:1;">
+        <div style="font-size:32px; font-weight:700; color:var(--blue); margin-bottom:12px;">stripe</div>
+        <div class="card-title">Payment Security</div>
+        <p>Same encryption standards as Apple, Google, and Uber. Powered by Stripe.</p>
+      </div>
+      <div class="card card-deal cd2" style="text-align:center; flex:1;">
+        <div style="font-size:32px; font-weight:700; color:#FF9900; margin-bottom:12px;">aws</div>
+        <div class="card-title">Data Security</div>
+        <p>Personal info encrypted on AWS. Trusted by the world's biggest tech and finance brands.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 26: About GDC -- TIMELINE DRAW -->
+<div class="slide bg-navy" data-act="Act IV">
+  <span class="slide-tag">Who's Behind It</span>
+  <div class="content-split">
+    <div>
+      <h2 class="reveal">About Good Driver Club</h2>
+      <p class="subtitle reveal d1">Backed by Ribbit Capital, the fintech VC behind Robinhood, Coinbase, and Affirm, and Hedosophia, the global investment firm behind Spotify, Stripe, and Monzo.</p>
+      <div class="timeline" style="margin-top:32px;">
+        <div class="timeline-track"><div class="timeline-track-fill"></div></div>
+        <div class="timeline-item timeline-node tn1"><div class="timeline-year">2022</div><div class="timeline-desc">U.S. company founded. Regulatory & legal framework established.</div></div>
+        <div class="timeline-item timeline-node tn2"><div class="timeline-year">2023</div><div class="timeline-desc">Built the Good Driver Club app and 5,000+ partner shop network.</div></div>
+        <div class="timeline-item timeline-node tn3"><div class="timeline-year">2024</div><div class="timeline-desc">App launch. First members in June.</div></div>
+        <div class="timeline-item timeline-node tn4"><div class="timeline-year">2025</div><div class="timeline-desc">Real savings. High renewal rates. Top-rated repairs.</div></div>
+      </div>
+    </div>
+    <div class="reveal d3" style="text-align:center;">
+      <div style="background:rgba(255,255,255,0.06); border-radius:12px; padding:24px;">
+        <div style="font-size:14px; opacity:0.5; margin-bottom:8px;">GDC HQ</div>
+        <div style="font-size:16px;">510 Waverley St<br>Palo Alto, CA 94301</div>
+        <div style="margin-top:20px; font-size:14px; opacity:0.5;">Service Center</div>
+        <div style="font-size:16px;">812 Moorefield Park Dr, Suite 100<br>Richmond, VA 23236</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 27: The Founder -- BRAND STORY (p.8) -->
+<div class="slide bg-off-white" data-act="Act IV">
+  <span class="slide-tag">Who's Behind It</span>
+  <div class="content-split">
+    <div>
+      <h2 class="reveal" style="color:var(--blue);">Our Mission</h2>
+      <h2 class="reveal d1">We help good drivers<br>keep more of their money.</h2>
+      <p class="reveal d2" style="margin-top:24px; font-size:17px; line-height:1.8; color:var(--text);">William Tu paid about $3,000 a year for car insurance. For 15 years. Zero accidents. That's 20% of his car's value disappearing every year. He never saw a dime of it back.</p>
+      <p class="reveal d3" style="margin-top:12px; font-size:17px; line-height:1.8; color:var(--text);">So he built a club where members keep their money. Where costs are shared weekly, invoices are visible, and you can see everything. Like stepping on a scale every morning.</p>
+      <p class="reveal d4" style="margin-top:12px; font-size:17px; line-height:1.8; color:var(--text); font-weight:600;">Safer roads. A fairer deal.</p>
+    </div>
+    <div>
+      <h3 class="reveal d3">Founder & CEO: William Tu</h3>
+      <div class="reveal d4" style="margin-top:16px; font-size:14px; color:var(--mid-gray); line-height:2;">
+        Stanford MBA. Former President, Stanford GSB Alumni Association. Former Strategic Planning Consultant, McKinsey & Company (Serving Fortune 500 Clients). Former Professional, Trident Capital (Silicon Valley). Winner, Inaugural ITEC Global Entrepreneurship Competition. 10 years building driver communities.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 28: Social Impact -->
+<div class="slide bg-white" data-act="Act IV">
+  <span class="slide-tag">What We Stand For</span>
+  <div class="content-left">
+    <h2 class="reveal" style="margin-bottom:36px;">We put money behind road safety.</h2>
+    <div class="partner-row">
+      <div class="partner-card card-deal cd1">
+        <div class="partner-name">GHSA Member</div>
+        <div class="partner-org">Governors Highway Safety Association</div>
+        <p>Works with state highway offices on safety policy, new safety tech, and smarter travel systems.</p>
+      </div>
+      <div class="partner-card card-deal cd2">
+        <div class="partner-name">EndDD Silver Sponsor</div>
+        <div class="partner-org">End Distracted Driving</div>
+        <p>National nonprofit fighting distracted driving through education, advocacy, and research.</p>
+      </div>
+      <div class="partner-card card-deal cd3">
+        <div class="partner-name">CIECA Member</div>
+        <div class="partner-org">Collision Industry Electronic Commerce Association</div>
+        <p>Industry standard for collision repair data and electronic workflows.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 29: Testimonials -- CARD DEAL -->
+<div class="slide bg-ice" data-act="Act IV" style="overflow-y:auto; justify-content:flex-start; padding-top:40px;">
+  <span class="slide-tag">What Members Say</span>
+  <div class="content-center">
+    <h2 class="reveal">Don't take our word for it.</h2>
+    <p class="reveal d1" style="font-style:italic; margin-top:12px; color:var(--mid-gray);">From actual members</p>
+    <div class="card-row" style="margin-top:20px;">
+      <div class="card card-deal cd1"><p style="font-style:italic;">"I just paid off my car loan and joined Good Driver Club. My quote was $950, and I've already paid the $190 service fee and I'm happy to chip in and help other good drivers with repairs. After that, I canceled my collision, comprehensive, and rental coverage with Progressive, and got a $1,023 refund!"</p><div style="margin-top:12px; font-weight:600; font-size:14px;">– Krista</div></div>
+      <div class="card card-deal cd2"><p style="font-style:italic;">"From Chef to L5 in 3 Months: My Good Driver Club Journey. As the owner and head chef of three restaurants, I thought I already had my hands full. But when I joined, something inside me sparked."</p><div style="margin-top:12px; font-weight:600; font-size:14px;">– Y.L.</div></div>
+      <div class="card card-deal cd3"><p style="font-style:italic;">"I joined Good Driver Club because I was inspired by the founder, William. He has an MBA from Stanford and has been a safe driver for 15 years. It's not insurance, it's a smart way to support each other."</p><div style="margin-top:12px; font-weight:600; font-size:14px;">– Claire C.</div></div>
+    </div>
+    <div class="card-row" style="margin-top:16px;">
+      <div class="card card-deal cd4"><p style="font-style:italic;">"Seattle is exploding! Less than two months has more than 200 cars! We have attracted excellent leaders! Congratulations to our Good Driver Club team in Seattle. Super proud of you all!"</p><div style="margin-top:12px; font-weight:600; font-size:14px;">– Sandy</div></div>
+      <div class="card card-deal cd5"><p style="font-style:italic;">"For the past year, I had been frustrated with how rapidly insurance costs kept rising. Despite maintaining a clean driving record and rarely making requests, my family's annual costs just kept climbing."</p><div style="margin-top:12px; font-weight:600; font-size:14px;">– Ben</div></div>
+      <div class="card card-deal cd6"><p style="font-style:italic;">"I love the Good Driver Club app. It's so simple and easy. Thank you so much to all my team leaders and friends Lina, Helen, Lucy who shared this info with me. I will share it to all my friends and colleagues."</p><div style="margin-top:12px; font-weight:600; font-size:14px;">– Amy Guan</div></div>
+    </div>
+    <div class="card-row" style="margin-top:16px;">
+      <div class="card card-deal cd7"><p style="font-style:italic;">"Joining Good Driver Club is the best thing ever. I've been in the restaurant business for over 40 years, and this has helped me save on my vehicles while building something for the community."</p><div style="margin-top:12px; font-weight:600; font-size:14px;">– Alice C.</div></div>
+      <div class="card card-deal cd8"><p style="font-style:italic;">"I am very happy to have a chance to be part of this. I also help people around me to save. I am having so much fun working with a group of super fantastic people in Good Driver Club!"</p><div style="margin-top:12px; font-weight:600; font-size:14px;">– Helen Zhen</div></div>
+      <div class="card card-deal cd9"><p style="font-style:italic;">"A few months ago, car coverage was a topic that confused me. Good Driver Club helped me understand the differences between coverages and how costs actually work. Now I promote safer driving to everyone I know."</p><div style="margin-top:12px; font-weight:600; font-size:14px;">– Lina Chen</div></div>
+    </div>
+    <p class="reveal d5" style="margin-top:20px; font-size:14px; color:var(--blue); font-weight:600;">Scan the QR code to see more stories →</p>
+    <!-- PLACEHOLDER: Social media collage -->
+    <div class="reveal d6" style="margin-top:20px; width:100%; max-width:1000px; background:var(--white); border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+      <div style="display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap;">
+        <div style="width:140px; height:90px; background:var(--light-gray); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--mid-gray); text-align:center;">Social Post<br>Screenshot</div>
+        <div style="width:140px; height:90px; background:var(--light-gray); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--mid-gray); text-align:center;">Community<br>Photo</div>
+        <div style="width:140px; height:90px; background:var(--light-gray); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--mid-gray); text-align:center;">Video<br>Thumbnail</div>
+        <div style="width:140px; height:90px; background:var(--light-gray); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--mid-gray); text-align:center;">Social Post<br>Screenshot</div>
+        <div style="width:140px; height:90px; background:var(--light-gray); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--mid-gray); text-align:center;">Community<br>Photo</div>
+        <div style="width:140px; height:90px; background:var(--light-gray); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--mid-gray); text-align:center;">Video<br>Thumbnail</div>
+      </div>
+      <div style="text-align:center; margin-top:10px; font-size:10px; color:var(--mid-gray); opacity:0.6;">↑ REPLACE WITH ACTUAL SOCIAL MEDIA SCREENSHOTS & COMMUNITY PHOTOS ↑</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 30: Ready to Start? -->
+<div class="slide bg-dark" data-act="Act IV">
+  <div class="content-center">
+    <h1 class="reveal" style="font-size:56px;">Ready to join?</h1>
+  </div>
+</div>
+
+<!-- SLIDE 31: Three Steps -->
+<div class="slide bg-white" data-act="Act IV">
+  <div class="content-left">
+    <h2 class="reveal">Three steps. That's it.</h2>
+    <div class="vp-list" style="margin-top:32px;">
+      <div class="vp-item vp-stagger vs1"><div class="vp-icon" style="font-weight:700; font-size:16px;">1</div><div class="vp-text"><h4>Gather Your Info</h4></div></div>
+      <div class="vp-item vp-stagger vs2"><div class="vp-icon" style="font-weight:700; font-size:16px;">2</div><div class="vp-text"><h4>Get Your Quote</h4></div></div>
+      <div class="vp-item vp-stagger vs3"><div class="vp-icon" style="font-weight:700; font-size:16px;">3</div><div class="vp-text"><h4>Key Details</h4></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 32: Documents Needed -->
+<div class="slide bg-off-white" data-act="Act IV">
+  <span class="slide-tag">What We Need</span>
+  <div class="content-split">
+    <div>
+      <h2 class="reveal">Your Declarations Page<br>& Driver License</h2>
+      <p class="reveal d1" style="margin-top:16px;">Only drivers included on the existing auto insurance policy are eligible.</p>
+      <div class="note-box reveal d2">
+        <strong>What we look for:</strong><br>
+        Policy period, named insured, listed drivers, vehicles & limits, cost breakdown
+      </div>
+    </div>
+    <div class="reveal d3" style="text-align:center;">
+      <div style="background:var(--white); border-radius:12px; padding:32px; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+        <div style="font-size:16px; font-weight:600; color:var(--mint); margin-bottom:12px;">No Sensitive Information Required</div>
+        <p style="font-size:14px; color:var(--text);">We don't need or store sensitive personal data beyond what's on your declarations page.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 33: Get Your Quote -->
+<div class="slide bg-white" data-act="Act IV">
+  <span class="slide-tag">Get Started</span>
+  <div class="content-left">
+    <h2 class="reveal" style="margin-bottom:32px;">Get Your Quote</h2>
+    <div class="steps" style="gap:14px;">
+      <div class="step reveal d1"><div class="step-num">1</div><div class="step-content"><div class="step-title">Download the Good Driver Club App</div><div class="step-desc">Search "Good Driver Club" in the app store. Register with phone or email. Enter referral code.</div></div></div>
+      <div class="step reveal d2"><div class="step-num">2</div><div class="step-content"><div class="step-title">Request a Quote</div><div class="step-desc">Tap to request a quote, or tap for live support.</div></div></div>
+      <div class="step reveal d3"><div class="step-num">3</div><div class="step-content"><div class="step-title">Upload Declarations Page</div><div class="step-desc">PDF or photos. All uploads are encrypted and confidential.</div></div></div>
+      <div class="step reveal d4"><div class="step-num">4</div><div class="step-content"><div class="step-title">Get Your Results (2–3 minutes)</div><div class="step-desc">We review your info and generate your quote.</div></div></div>
+      <div class="step reveal d5"><div class="step-num">5</div><div class="step-content"><div class="step-title">No Commercial Vehicles</div><div class="step-desc">Ridesharing, delivery, and construction vehicles are not eligible. Misrepresentation = immediate termination.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 34: Opting Out -->
+<div class="slide bg-off-white" data-act="Act IV">
+  <span class="slide-tag" style="background:var(--mid-gray);">Key Details</span>
+  <div class="content-left">
+    <h3 class="reveal">Opting Out and Refunds</h3>
+    <div class="card-row reveal d1" style="margin-top:24px;">
+      <div class="card"><div class="card-title">Before your membership becomes active</div><p>Full refund of the service fee upon cancellation.</p></div>
+      <div class="card"><div class="card-title">Once your membership is active</div><p>Service fees and contribution amounts are non-refundable. You've already gained access to the club's services, and contributions have supported other members.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 35: Insurance + GDC -->
+<div class="slide bg-white" data-act="Act IV">
+  <span class="slide-tag" style="background:var(--mid-gray);">Key Details</span>
+  <div class="content-left">
+    <h3 class="reveal">If you still carry collision and comprehensive<br>with your insurance company, here's how the two work together.</h3>
+    <p class="reveal d1" style="margin-top:20px;">Your traditional auto insurance provider serves as <strong>primary</strong>. You report to them first.</p>
+    <p class="reveal d2" style="margin-top:12px;">Good Driver Club provides <strong>secondary support</strong> for vehicle damage repair. Any damage not handled by your insurer but that qualifies for a repair request through the club.</p>
+  </div>
+</div>
+
+<!-- SLIDE 36: Financed/Leased -->
+<div class="slide bg-off-white" data-act="Act IV">
+  <span class="slide-tag" style="background:var(--mid-gray);">Key Details</span>
+  <div class="content-left">
+    <h3 class="reveal">Financed or Leased Vehicles</h3>
+    <div class="card-row reveal d1" style="margin-top:24px;">
+      <div class="card"><div class="card-title">If you have full coverage with your insurer</div><p>Good Driver Club doesn't replace what your loan or lease requires. File with your insurer first. The club is secondary. Only the portion not handled by your insurer may qualify for a repair request (e.g., your first $1,000).</p></div>
+      <div class="card"><div class="card-title">If you don't have collision/comprehensive</div><p>A repair request can be filed for a qualifying repair. For total loss, estimated salvage value is deducted from actual cash value. You're responsible for loan payoff.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 37: Payments & Commercial -->
+<div class="slide bg-white" data-act="Act IV">
+  <span class="slide-tag" style="background:var(--mid-gray);">Key Details</span>
+  <div class="content-left">
+    <h3 class="reveal">Contribution Payments & Vehicle Eligibility</h3>
+    <div class="content-split reveal d1" style="margin-top:24px; gap:32px;">
+      <div>
+        <h4 style="margin-bottom:12px;">Contribution Payments</h4>
+        <p style="font-size:15px; line-height:1.8;">Processed every Monday (if repairs qualify). Email reminders sent. Failed payment triggers a <strong>14-day grace period</strong>. Not resolved = membership cancellation. If your vehicle needs a repair during the grace period, outstanding contributions must be repaid before submitting a new repair request.</p>
+      </div>
+      <div>
+        <h4 style="margin-bottom:12px;">Commercial Vehicles</h4>
+        <p style="font-size:15px; line-height:1.8;">Not eligible: taxis (including Uber, Lyft), delivery vehicles, construction vehicles. False or incomplete information may result in repair request denial and immediate membership termination.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 38: Closing -- TAGLINE LANDING -->
+<div class="slide bg-blue" data-act="Close">
+  <div class="content-center">
+    <h1 class="reveal" style="font-size:56px; text-align:center;">You've been a good driver<br>for years.</h1>
+    <p class="reveal d1" style="font-size:22px; color:rgba(255,255,255,0.9); margin-top:24px; text-align:center;">Now it counts for something.<br>Download the app. Get your quote.</p>
+    <div class="reveal d2" style="margin-top:40px; padding:20px 40px; background:rgba(255,255,255,0.15); border-radius:12px; text-align:center;">
+      <div style="font-size:14px; opacity:0.7;">gooddriver.ai</div>
+    </div>
+    <p class="tagline-land tagline-glow" style="font-size:28px; margin-top:32px; font-family:var(--font-display); font-style:italic; color:rgba(255,255,255,0.95);">You're good to go.</p>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- NAVIGATION -->
+<div class="nav-bar">
+  <div class="nav-counter" id="navCounter">1 / 38</div>
+  <div class="nav-title" id="navTitle">Good Drivers Saving Masterclass</div>
+  <div class="nav-controls">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+  </div>
+</div>
+
+<script>
+/* ===== SLIDE ENGINE ===== */
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let current = 0;
+let counterAnimated = {};
+
+function showSlide(n) {
+  slides.forEach((s, i) => {
+    s.classList.remove('active', 'prev');
+    if (i < n) s.classList.add('prev');
+  });
+  slides[n].classList.add('active');
+  current = n;
+  document.getElementById('navCounter').textContent = `${n + 1} / ${total}`;
+  document.getElementById('navTitle').textContent = slides[n].getAttribute('data-act') || '';
+  document.getElementById('progressBar').style.width = `${((n + 1) / total) * 100}%`;
+
+  // Trigger counters on this slide
+  triggerCounters(n);
+  // Trigger donut draw
+  triggerDonutDraw(n);
+  // Trigger SVG 94% circle
+  trigger94Circle(n);
+  // Phone carousel - start on slide 24, stop on others
+  const hasCarousel = slides[n].querySelector('#phoneCarousel');
+  if (hasCarousel) { startPhoneCarousel(); } else { stopPhoneCarousel(); }
+}
+
+/* ===== COUNTER ANIMATION ===== */
+function triggerCounters(slideIndex) {
+  const key = `slide-${slideIndex}`;
+  if (counterAnimated[key]) return;
+
+  const counters = slides[slideIndex].querySelectorAll('.counter');
+  if (counters.length === 0) return;
+  counterAnimated[key] = true;
+
+  counters.forEach(el => {
+    const target = parseFloat(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    const prefix = el.dataset.prefix || '';
+    const decimals = parseInt(el.dataset.decimal) || 0;
+    const duration = target > 1000 ? 2000 : 1500;
+    const startTime = performance.now();
+    // delay based on reveal
+    const delay = el.closest('.d3') ? 600 : el.closest('.d2') ? 400 : el.closest('.d1') ? 200 : 300;
+
+    setTimeout(() => {
+      function tick(now) {
+        const elapsed = now - startTime - delay;
+        if (elapsed < 0) { requestAnimationFrame(tick); return; }
+        const progress = Math.min(elapsed / duration, 1);
+        // ease out cubic
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = target * eased;
+        if (decimals > 0) {
+          el.textContent = prefix + current.toFixed(decimals) + suffix;
+        } else {
+          el.textContent = prefix + Math.round(current).toLocaleString() + suffix;
+        }
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }, 0);
+  });
+}
+
+/* ===== 94% CIRCLE DRAW ===== */
+function trigger94Circle(slideIndex) {
+  const circles = slides[slideIndex].querySelectorAll('circle[style*="--circle-length"]');
+  circles.forEach(c => {
+    const len = parseFloat(c.style.getPropertyValue('--circle-length'));
+    const target = parseFloat(c.style.getPropertyValue('--circle-target'));
+    c.style.strokeDashoffset = len;
+    c.style.transition = 'none';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        c.style.transition = 'stroke-dashoffset 2s cubic-bezier(0.22, 1, 0.36, 1) 0.5s';
+        c.style.strokeDashoffset = target;
+      });
+    });
+  });
+}
+
+/* ===== DONUT SEGMENTS ===== */
+let donutAnimated = {};
+function triggerDonutDraw(slideIndex) {
+  const key = `donut-${slideIndex}`;
+  if (donutAnimated[key]) return;
+  const segs = slides[slideIndex].querySelectorAll('.donut-draw');
+  if (segs.length === 0) return;
+  donutAnimated[key] = true;
+  segs.forEach(seg => {
+    const target = parseFloat(seg.dataset.targetDash);
+    const delay = parseInt(seg.dataset.delay) || 0;
+    const duration = 1200;
+    // Get circumference from the dasharray total (second number)
+    const currentDash = seg.getAttribute('stroke-dasharray');
+    const totalCirc = parseFloat(currentDash.split(' ')[1]) || 503;
+    setTimeout(() => {
+      const start = performance.now();
+      function tick(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const val = target * eased;
+        seg.setAttribute('stroke-dasharray', `${val} ${totalCirc}`);
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }, 500 + delay);
+  });
+}
+
+/* ===== PHONE CAROUSEL ===== */
+const phoneLabels = [
+  { title: 'Platform Health', desc: '4,147 active plans. $1.7M+ total pledge balance. $1.9M donation balance. Published weekly. As of Sep 30, 2025.' },
+  { title: 'Announcements', desc: 'Every repair event is posted with the amount authorized. Members see exactly what the community contributed.' },
+  { title: 'Contribution Amount', desc: 'The full math: actual loss, out-of-pocket, pledge balance, authorized amount. No hidden numbers.' },
+  { title: 'Damage Photos', desc: 'Actual photos of the damage, uploaded by the member. Proof you can see with your own eyes.' },
+  { title: 'Invoices & Receipts', desc: 'Invoices, receipts, and dollar amounts. All documented. All visible.' },
+  { title: 'Incident Information', desc: 'Vehicle details, event number, date, and location. Every incident fully documented for the community.' }
+];
+let phoneIdx = 0;
+let phoneInterval = null;
+
+function rotatePhone() {
+  const carousel = document.getElementById('phoneCarousel');
+  if (!carousel) return;
+  const screens = carousel.querySelectorAll('.phone-screen');
+  const dots = carousel.closest('.slide').querySelectorAll('.phone-dot');
+  const label = document.getElementById('phoneLabel');
+  const desc = document.getElementById('phoneDesc');
+
+  // Fade out current
+  screens[phoneIdx].style.opacity = '0';
+  screens[phoneIdx].style.transform = 'translateX(-100%)';
+  dots[phoneIdx].style.background = 'var(--light-gray)';
+  dots[phoneIdx].style.transform = 'scale(1)';
+
+  // Advance
+  phoneIdx = (phoneIdx + 1) % screens.length;
+
+  // Fade in label
+  if (label) { label.style.opacity = '0'; desc.style.opacity = '0'; }
+  setTimeout(() => {
+    if (label) {
+      label.textContent = phoneLabels[phoneIdx].title;
+      desc.textContent = phoneLabels[phoneIdx].desc;
+      label.style.opacity = '1';
+      desc.style.opacity = '1';
+    }
+  }, 300);
+
+  // Show next screen
+  screens[phoneIdx].style.transform = 'translateX(100%)';
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      screens[phoneIdx].style.opacity = '1';
+      screens[phoneIdx].style.transform = 'translateX(0)';
+      dots[phoneIdx].style.background = 'var(--blue)';
+      dots[phoneIdx].style.transform = 'scale(1.3)';
+    });
+  });
+}
+
+function startPhoneCarousel() {
+  if (phoneInterval) return;
+  // Reset to first screen
+  phoneIdx = 0;
+  const carousel = document.getElementById('phoneCarousel');
+  if (!carousel) return;
+  const screens = carousel.querySelectorAll('.phone-screen');
+  const dots = carousel.closest('.slide').querySelectorAll('.phone-dot');
+  screens.forEach((s, i) => {
+    s.style.opacity = i === 0 ? '1' : '0';
+    s.style.transform = i === 0 ? 'translateX(0)' : 'translateX(100%)';
+  });
+  dots.forEach((d, i) => {
+    d.style.background = i === 0 ? 'var(--blue)' : 'var(--light-gray)';
+    d.style.transform = i === 0 ? 'scale(1.3)' : 'scale(1)';
+  });
+  /* ★ FIXED: 1.5s interval (was 3s) ★ */
+  phoneInterval = setInterval(rotatePhone, 1500);
+}
+
+function stopPhoneCarousel() {
+  if (phoneInterval) { clearInterval(phoneInterval); phoneInterval = null; }
+}
+
+/* ===== NAVIGATION ===== */
+function nextSlide() { if (current < total - 1) showSlide(current + 1); }
+function prevSlide() { if (current > 0) showSlide(current - 1); }
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  if (e.key === 'Home') { e.preventDefault(); showSlide(0); }
+  if (e.key === 'End') { e.preventDefault(); showSlide(total - 1); }
+});
+
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', (e) => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
+});
+
+showSlide(0);
+</script>
+</body>
+</html>
